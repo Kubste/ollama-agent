@@ -2,8 +2,6 @@ import numpy as np
 import pandas as pd
 from utils.paths import DATA_DIR
 
-print(DATA_DIR)
-
 rng=np.random.default_rng(42)
 products={'Laptop':(3200,'Elektronika'),'Monitor':(850,'Elektronika'),'Mysz':(75,'Akcesoria'),'Klawiatura':(180,'Akcesoria'),'Sluchawki':(260,'Akcesoria')}
 rows=[]
