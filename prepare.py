@@ -1,6 +1,8 @@
 import sys
 import shutil
 import subprocess
+import os
+from utils import CONFIG_PATH, CONFIG_TEMPLATE_PATH
 
 def main():
     print("\nChecking if uv is installed")
@@ -16,6 +18,12 @@ def main():
         print(f"Error occurred while synchronizing the repository: {e}")
         sys.exit(1)
     print("\nRepository synchronized successfully")
+
+    print("\nCreating configuration file")
+    if not os.path.isfile(CONFIG_PATH):
+        shutil.copy2(CONFIG_TEMPLATE_PATH, CONFIG_PATH)
+        print("Config file created")
+    else: print("Config file is present, please check if it's up to date with template config file")
 
 if __name__ == "__main__":
     main()
