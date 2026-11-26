@@ -17,4 +17,4 @@ def filter_summary(column: str, value: str) -> str:
     
     subset = DATA[DATA[column].astype(str).str.lower() == str(value).lower()]
     
-    return json.dumps({'count': len(subset), "quantity_sum": int(subset['quantity'].sum()), 'revenue_sum': float(subset['revenue'].sum())}, ensure_ascii=False)
+    return json.dumps({'orders_count': len(subset), "quantity_sum": int(subset['quantity'].sum()), 'revenue_sum': float(subset['revenue'].sum())}, ensure_ascii=False)

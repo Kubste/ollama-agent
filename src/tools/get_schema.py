@@ -17,7 +17,7 @@ def get_schema() -> str:
             unique_vals = DATA[col].dropna().unique().tolist()
 
             if len(unique_vals) <= 15: info["unique_values"] = unique_vals
-            else: info["sample_values"] = unique_vals[:5]
+            else: info["sample_values"] = unique_vals[:15]
 
         columns_info[col] = info
 
