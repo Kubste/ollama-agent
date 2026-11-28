@@ -21,7 +21,7 @@ def time_trend(metric: str, operation: str, period: str) -> str:
     if metric not in DATA.columns or 'date' not in DATA.columns: return json.dumps({"error": "Unknown column"})
     if not pd.api.types.is_numeric_dtype(DATA[metric]): return json.dumps({"error": "Invalid metric"})
     if operation not in ALLOWED_AGG: return json.dumps({"error": f"Operation not allowed. Use one of {ALLOWED_AGG}"})
-    if period not in ALLOWED_PERIODS: return json.dumps({"error": f"Invalid period. Use on of: {ALLOWED_PERIODS}"})
+    if period not in ALLOWED_PERIODS: return json.dumps({"error": f"Invalid period. Use one of: {ALLOWED_PERIODS}"})
 
     periods = pd.to_datetime(DATA['date']).dt.to_period(ALLOWED_PERIODS[period])
     series = DATA.groupby(periods)[metric].agg(operation).sort_index()
