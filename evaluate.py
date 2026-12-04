@@ -1,9 +1,10 @@
 ﻿import re
 import time
 import pandas as pd
+import os
 from agent.agent_core import run_agent
 from agent.vars import SYSTEM
-from utils import DATA_PATH, PLOTS_DIR, read_data
+from utils import DATA_PATH, EVAL_DIR, read_data
 
 
 def _build_ground_truth() -> dict[int, list[str]]:
@@ -82,6 +83,8 @@ def run_benchmark(configs: list[tuple[str, bool]]):
     gt = _build_ground_truth()
     rows = []
 
+    EVAL_DIR.mkdir(exist_ok=True)
+
     for model_name, use_reviewer in configs:
         label = f"{model_name}{'+reviewer' if use_reviewer else ''}"
         print(f"\n=== Benchmark: {label} ===")
@@ -115,7 +118,7 @@ def run_benchmark(configs: list[tuple[str, bool]]):
             print(f"[{item['id']:02d}/20] {dt:5.2f}s | ans_ok={ans_ok} | tool_ok={tool_ok} | tools={called}")
 
     df = pd.DataFrame(rows)
-    df.to_csv("eval_results_20q.csv", index=False, encoding="utf-8-sig")
+    df.to_csv(os.path.join(EVAL_DIR, "eval_results_20q.csv"), index=False, encoding="utf-8-sig")
 
     summary_rows = []
     for cfg, grp in df.groupby("config", sort=False):
@@ -132,7 +135,8 @@ def run_benchmark(configs: list[tuple[str, bool]]):
     summary = pd.DataFrame(summary_rows)
     print("\n=== PODSUMOWANIE METRYK DO SPRAWOZDANIA ===")
     print(summary.to_string(index=False))
-    summary.to_csv("eval_summary.csv", index=False)
+
+    summary.to_csv(os.path.join(EVAL_DIR, "eval_summary.csv"), index=False)
 
 
 if __name__ == "__main__":

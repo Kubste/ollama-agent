@@ -2,7 +2,7 @@ import sys
 import shutil
 import subprocess
 import os
-from utils import CONFIG_PATH, CONFIG_TEMPLATE_PATH
+from utils import CONFIG_PATH, CONFIG_TEMPLATE_PATH, DATA_PATH, generate_data
 
 def main():
     print("\nChecking if uv is installed")
@@ -24,6 +24,11 @@ def main():
         shutil.copy2(CONFIG_TEMPLATE_PATH, CONFIG_PATH)
         print("Config file created")
     else: print("Config file is present, please check if it's up to date with template config file")
+
+    if not os.path.exists(DATA_PATH):
+        print("\nGenerating data")
+        generate_data()
+    else: print("\nData already generated")
 
 if __name__ == "__main__":
     main()

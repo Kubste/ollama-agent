@@ -8,7 +8,6 @@ from .vars import ENABLE_REVIEWER, MAX_STEPS, MODEL, REVIEWER_MODEL, REVIEWER_SY
 
 
 def _log_telemetry(record: dict) -> None:
-    LOGS_DIR.mkdir(parents=True, exist_ok=True)
     log_file = LOGS_DIR / "agent.jsonl"
     with log_file.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
@@ -16,18 +15,20 @@ def _log_telemetry(record: dict) -> None:
 
 def _review_response(question: str, tool_logs: list[dict], draft_answer: str, reviewer_model: str) -> str:
     tools_dump = "\n".join(f"- {t['name']}({t['args']}) => {t['result']}" for t in tool_logs)
+
     prompt = (
         f"User question: {question}\n\n"
         f"Raw Python tool outputs:\n{tools_dump}\n\n"
         f"Analyst draft answer:\n{draft_answer}"
     )
+
     resp = chat(
         model=reviewer_model,
         messages=[
             {"role": "system", "content": REVIEWER_SYSTEM},
             {"role": "user", "content": prompt},
         ],
-        options={"temperature": 0},
+        options={"temperature": TEMPERATURE},
         think=False,
     )
     return (resp.message.content or draft_answer).strip()
@@ -37,7 +38,10 @@ def run_agent(
     messages: list[dict],
     model_name: str | None = None,
     use_reviewer: bool | None = None,
-) -> tuple[str, list[dict]]:
+    ) -> tuple[str, list[dict]]:
+
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    
     active_model = model_name or MODEL
     reviewer_on = ENABLE_REVIEWER if use_reviewer is None else use_reviewer
     t_start = time.perf_counter()
@@ -53,6 +57,7 @@ def run_agent(
             options={"temperature": TEMPERATURE},
             think=False,
         )
+        
         messages.append(response.message)
         calls = response.message.tool_calls or []
 
@@ -98,6 +103,7 @@ def run_agent(
             messages.append({"role": "tool", "tool_name": name, "content": result})
 
     latency = round(time.perf_counter() - t_start, 3)
+
     _log_telemetry({
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "model": active_model,
@@ -109,4 +115,5 @@ def run_agent(
         "latency_sec": latency,
         "status": "max_steps_exceeded",
     })
+
     return "Responses limit exceeded", tool_logs

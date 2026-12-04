@@ -12,13 +12,11 @@ Aplikacja umożliwiająca analizę danych sprzedażowych (`data/sales.csv`) w j�
 - **Tryb Analyst–Reviewer** (`ENABLE_REVIEWER=true`) — drugi agent audytujący zgodność liczb w odpowiedzi z surowymi wynikami narzędzi Pythona.
 
 ## Uruchomienie
-1. `python -m venv .venv` oraz aktywacja `.venv\Scripts\activate.bat`
-2. `pip install ollama pandas numpy matplotlib scipy fastapi uvicorn pydantic pydantic-settings rich pytest httpx`
-3. `ollama pull qwen3:4b && ollama pull qwen3:8b`
-4. `copy config_template .env`
-5. `python -m utils.generate_data`
-6. Uruchomienie serwera FastAPI: `uvicorn app.server:app --reload`
-7. Uruchomienie klienta terminalowego (w drugim oknie): `python -m app.client`
+1. Zainstaluj [uv](https://docs.astral.sh/uv/getting-started/installation/) oraz [Ollama](https://ollama.com/download).
+2. Pobierz wybrane modele, np. `ollama pull qwen3:4b` oraz `ollama pull qwen3:8b`.
+3. W katalogu głównym projektu uruchom `uv run python prepare.py`.
+4. Uruchom serwer FastAPI: `uv run uvicorn app.server:app --reload`.
+5. W drugim terminalu uruchom klienta: `uv run python -m app.client`.
 
 ## Testy jednostkowe i ewaluacja
 - Testy jednostkowe: `pytest -v`

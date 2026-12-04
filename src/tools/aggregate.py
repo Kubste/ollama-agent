@@ -10,7 +10,8 @@ def aggregate(
     group_by: str | None = None,
     filter_column: str | None = None,
     filter_value: str | None = None,
-) -> str:
+    ) -> str:
+
     """
     Group sales data by a column and calculate an aggregation on a numeric metric, sorted descending.
     Optionally filter records (filter_column == filter_value, case-insensitive) BEFORE grouping.
@@ -34,6 +35,7 @@ def aggregate(
         return json.dumps({"error": f"Column '{metric}' is not numeric"})
 
     df = DATA
+    
     if filter_column and filter_value is not None:
         if filter_column not in DATA.columns:
             return json.dumps({"error": f"Unknown filter_column: {filter_column}"})

@@ -13,6 +13,7 @@ def filter_summary(column: str, value: str, operator: str = "==") -> str:
         value: Value to compare against (e.g., 'Laptop', 'Wroclaw', '10000').
         operator: Comparison operator. One of: '==', '!=', '>', '<', '>=', '<='. Default is '=='.
     """
+
     DATA = read_data(DATA_PATH)
 
     if column not in DATA.columns:
@@ -26,6 +27,7 @@ def filter_summary(column: str, value: str, operator: str = "==") -> str:
             num_val = float(value)
         except ValueError:
             return json.dumps({"error": f"Expected numeric value for column '{column}', got '{value}'"})
+        
         ops_map = {
             "==": series == num_val,
             "!=": series != num_val,
@@ -35,6 +37,7 @@ def filter_summary(column: str, value: str, operator: str = "==") -> str:
             "<=": series <= num_val,
         }
         mask = ops_map[operator]
+
     else:
         s_lower = series.astype(str).str.lower()
         v_lower = str(value).lower()

@@ -1,7 +1,6 @@
 ﻿import json
 from pathlib import Path
 import matplotlib
-
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -12,7 +11,8 @@ def create_plot(
     group_by: str = "product",
     metric: str = "revenue",
     filename: str = "sales_plot.png",
-) -> str:
+    ) -> str:
+
     """
     Generate a chart from sales data and save it as a PNG file in the plots/ directory.
     Args:
@@ -43,6 +43,7 @@ def create_plot(
         ax.set_xlabel("Miesiąc")
         ax.set_ylabel(metric)
         plt.xticks(rotation=45)
+
     elif plot_type == "bar":
         if group_by not in DATA.columns:
             plt.close(fig)
@@ -52,6 +53,7 @@ def create_plot(
         ax.set_title(f"Suma '{metric}' według '{group_by}'")
         ax.set_xlabel(group_by)
         ax.set_ylabel(metric)
+        
     else:
         plt.close(fig)
         return json.dumps({"error": "Invalid plot_type. Use 'monthly_line' or 'bar'"})
