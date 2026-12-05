@@ -8,7 +8,7 @@ from .vars import ENABLE_REVIEWER, MAX_STEPS, MODEL, REVIEWER_MODEL, REVIEWER_SY
 
 
 def _log_telemetry(record: dict) -> None:
-    log_file = LOGS_DIR / "agent.jsonl"
+    log_file = LOGS_DIR / "agent.json"
     with log_file.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 

@@ -48,7 +48,7 @@ QUESTIONS = [
     {"id": 2, "q": "Który produkt ma największy łączny przychód?", "expected": ["aggregate"], "unanswerable": False},
     {"id": 3, "q": "Które trzy produkty przyniosły największy przychód?", "expected": ["aggregate"], "unanswerable": False},
     {"id": 4, "q": "Pokaż średnią wartość zamówienia dla każdego regionu.", "expected": ["aggregate"], "unanswerable": False},
-    {"id": 5, "q": "Ile zamówień pochodzi z Wroclaw i jaki dały przychód?", "expected": ["filter_summary"], "unanswerable": False},
+    {"id": 5, "q": "Ile zamówień pochodzi z Wrocławia i jaki dały przychód?", "expected": ["filter_summary"], "unanswerable": False},
     {"id": 6, "q": "Porównaj sprzedaż w poszczególnych miesiącach i wskaż miesiąc z największym spadkiem.", "expected": ["time_trend"], "unanswerable": False},
     {"id": 7, "q": "W którym kwartale przychód był najwyższy?", "expected": ["time_trend"], "unanswerable": False},
     {"id": 8, "q": "Znajdź nietypowe transakcje o ekstremalnie wysokim przychodzie i zaproponuj możliwe przyczyny.", "expected": ["detect_anomalies"], "unanswerable": False},
