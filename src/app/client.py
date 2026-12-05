@@ -1,26 +1,36 @@
 import uuid
 from typing import Literal
+import atexit
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from urllib.parse import quote
 import httpx
+import questionary
+import argparse
 from pydantic import BaseModel, ValidationError
 from prompt_toolkit import PromptSession
 from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
 from prompt_toolkit.completion import Completer, Completion
 from prompt_toolkit.formatted_text import HTML
 from rich.console import Console
-from rich.markdown import Markdown
-from rich.panel import Panel
 from rich.console import Group
 from rich.highlighter import JSONHighlighter, ReprHighlighter
+from rich.markdown import Markdown
+from rich.panel import Panel
 from rich.text import Text
-from pathlib import Path
-from urllib.parse import quote
-import sys
-import os
-import subprocess
-import questionary
-from agent import MODEL
-from app import SERVER_URL
-from utils import PLOTS_DIR
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--address", "-a", type=str, default="127.0.0.1", help="Server address")
+parser.add_argument("--port", "-p", type=int, default=8000, help="Server port")
+args = parser.parse_args()
+
+SERVER_URL = f"http://{args.address}:{args.port}"
+CLIENT_PLOTS_TEMP_DIR = tempfile.TemporaryDirectory()
+CLIENT_PLOTS_DIR = Path(CLIENT_PLOTS_TEMP_DIR.name)
+atexit.register(CLIENT_PLOTS_TEMP_DIR.cleanup)
 
 class ToolLog(BaseModel):
     name: str
@@ -36,6 +46,9 @@ class ClearResponse(BaseModel):
 
 class PlotsResponse(BaseModel):
     plots: list[str]
+
+class ServerInfoResponse(BaseModel):
+    model: str
 
 class CommandCompleter(Completer):
     def __init__(self, commands: list[str]):
@@ -81,8 +94,8 @@ def browse_images():
         try:
             response = httpx.get(f"{SERVER_URL}/plots/{quote(selected, safe='')}")
             response.raise_for_status()
-            PLOTS_DIR.mkdir(parents=True, exist_ok=True)
-            plot_path = PLOTS_DIR / selected
+            CLIENT_PLOTS_DIR.mkdir(parents=True, exist_ok=True)
+            plot_path = CLIENT_PLOTS_DIR / selected
             plot_path.write_bytes(response.content)
         except httpx.HTTPStatusError as exc:
             console.print(f"[red]Server returned HTTP {exc.response.status_code}[/red]")
@@ -97,6 +110,21 @@ def browse_images():
         open_plots(plot_path)
         console.print(f"[green]Opened:[/green] {selected}")
 
+def get_server_model():
+    try:
+        response = httpx.get(f"{SERVER_URL}/info")
+        response.raise_for_status()
+        return ServerInfoResponse.model_validate_json(response.content).model
+    
+    except httpx.HTTPStatusError as exc:
+        console.print(f"[red]Server returned HTTP {exc.response.status_code}[/red]")
+    except httpx.RequestError as exc:
+        console.print(f"[red]Could not reach the server: {exc}[/red]")
+    except ValidationError as exc:
+        console.print(f"[red]Server returned an invalid response: {exc}[/red]")
+
+    return "unavailable"
+
 json_hl = JSONHighlighter()
 repr_hl = ReprHighlighter()
 
@@ -105,10 +133,12 @@ session_id = str(uuid.uuid4())
 
 commands = CommandCompleter(["/clear", "/exit", "/quit", "/images"])
 session = PromptSession(completer=commands, auto_suggest=AutoSuggestFromHistory())
+model = get_server_model()
 
 console.print(
         Panel.fit(
-            f"[bold green]● Agent ready[/bold green]  [dim]model:[/dim] [bold cyan]{MODEL}[/bold cyan]\n"
+            f"[bold green]● Agent ready[/bold green]  [dim]model:[/dim] [bold cyan]{model}[/bold cyan]\n"
+            f"[bold green]Server ready[/bold green]: [dim][bold cyan]{SERVER_URL}[/bold cyan][/dim]\n"
             f"[dim]Type[/dim] [bold yellow]/clear[/bold yellow] [dim]to reset history,[/dim] [bold yellow]/images[/bold yellow] [dim]to see the generated plots or[/dim] "
             f"[bold yellow]/exit[/bold yellow] [dim]/[/dim] [bold yellow]/quit[/bold yellow] [dim]to stop[/dim]",
             border_style="cyan",
@@ -176,5 +206,5 @@ while True:
             result = Text.assemble(("↳ ", "dim"), json_hl(tool.result))
             lines.extend([header, result])
 
-    console.print(Panel(Group(*lines), title="[bold yellow]Tools used[/bold yellow]", border_style="yellow"))
+        console.print(Panel(Group(*lines), title="[bold yellow]Tools used[/bold yellow]", border_style="yellow"))
     console.print(Panel(Markdown(res.answer), title="[bold green]Agent response[/bold green]", border_style="green"))

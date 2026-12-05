@@ -16,7 +16,7 @@ Aplikacja umożliwiająca analizę danych sprzedażowych (`data/sales.csv`) w j�
 2. Pobierz wybrane modele, np. `ollama pull qwen3:4b` oraz `ollama pull qwen3:8b`.
 3. W katalogu głównym projektu uruchom `uv run python prepare.py`.
 4. Uruchom serwer FastAPI: `uv run uvicorn app.server:app --reload`.
-5. W drugim terminalu uruchom klienta: `uv run python -m app.client`.
+5. Uruchom klienta: `uv run python -m app.client` lub `python client` (jeśli aktywowano środowisko wirtualne).
 
 ## Testy jednostkowe i ewaluacja
 - Testy jednostkowe: `pytest -v`

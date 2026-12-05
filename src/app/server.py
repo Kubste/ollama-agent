@@ -2,7 +2,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from agent import SYSTEM, run_agent
+from agent import MODEL, SYSTEM, run_agent
 from utils import PLOTS_DIR
 
 app = FastAPI()
@@ -14,6 +14,13 @@ class AgentRequest(BaseModel):
 
 class PlotsResponse(BaseModel):
     plots: list[str]
+
+class ServerInfoResponse(BaseModel):
+    model: str
+
+@app.get("/info", response_model=ServerInfoResponse)
+def info_endpoint():
+    return {"model": MODEL}
 
 @app.post("/agent")
 def agent_endpoint(req: AgentRequest):
