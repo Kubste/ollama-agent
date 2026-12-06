@@ -4,11 +4,17 @@ import pandas as pd
 from ollama import chat
 from pydantic import BaseModel, ValidationError
 from datetime import datetime
+import argparse
 from agent.agent_core import run_agent
-from agent.vars import SYSTEM
+from agent.vars import SYSTEM, REVIEWER_MODEL
 from utils import DATA_PATH, EVAL_DIR, read_data
 
-JUDGE_MODEL = "qwen3:8b"
+parser = argparse.ArgumentParser()
+parser.add_argument("--model", "-m", type=str, default="qwen3:8b", help="Judge model to evaluate answers")
+args = parser.parse_args()
+
+JUDGE_MODEL = args.model
+print(f"Using {JUDGE_MODEL} to evaluate agent answers")
 
 PLOT_DEFAULTS = {
     "plot_type": "monthly_line",
@@ -128,7 +134,7 @@ QUESTIONS = [
     {"id": 10, "q": "Wygeneruj wykres słupkowy łącznego przychodu dla każdego produktu.", "expected": ["create_plot"], "unanswerable": False},
     {"id": 11, "q": "Znajdź region o największym przychodzie, a następnie sprawdź, który produkt odpowiada za największą część jego sprzedaży.", "expected": ["aggregate"], "unanswerable": False},
     {"id": 12, "q": "Sprawdź, która kategoria ma większy przychód, a potem policz ile jest zamówień o przychodzie powyżej 15000.", "expected": ["aggregate", "filter_summary"], "unanswerable": False},
-    {"id": 13, "q": "Ile sztuk produktów sprzedano łącznie w regionie Krakow?", "expected": ["filter_summary", "aggregate"], "unanswerable": False},
+    {"id": 13, "q": "Ile sztuk produktów sprzedano łącznie w Krakowie?", "expected": ["filter_summary", "aggregate"], "unanswerable": False},
     {"id": 14, "q": "Jaka jest maksymalna wartość pojedynczego zamówienia dla każdego produktu?", "expected": ["aggregate"], "unanswerable": False},
     {"id": 15, "q": "Porównaj łączną liczbę sprzedanych sztuk (quantity) w poszczególnych kategoriach.", "expected": ["aggregate"], "unanswerable": False},
     {"id": 16, "q": "Czy można wskazać najlepszego sprzedawcę w firmie?", "expected": ["get_schema"], "unanswerable": True},
@@ -180,7 +186,7 @@ def run_benchmark(configs: list[tuple[str, bool]]):
     EVAL_DIR.mkdir(exist_ok=True)
 
     for model_name, use_reviewer in configs:
-        label = f"{model_name}{'+reviewer' if use_reviewer else ''}"
+        label = f"{model_name}{'+' + REVIEWER_MODEL if use_reviewer else ''}"
         print(f"\n=== Benchmark: {label} ===")
 
         for item in QUESTIONS:
@@ -203,6 +209,7 @@ def run_benchmark(configs: list[tuple[str, bool]]):
                 "config": label,
                 "model": model_name,
                 "reviewer": use_reviewer,
+                "judge_model": JUDGE_MODEL,
                 "id": item["id"],
                 "question": item["q"],
                 "unanswerable": item["unanswerable"],
@@ -232,6 +239,7 @@ def run_benchmark(configs: list[tuple[str, bool]]):
         summary_rows.append({
             "run_timestamp": run_timestamp,
             "config": cfg,
+            "judge_model": JUDGE_MODEL,
             "accuracy": round(float(grp["answer_accuracy_ok"].mean()), 3),
             "tool_accuracy": round(float(grp["tool_accuracy_ok"].mean()), 3),
             "unanswerable_recognition": round(float(unans["answer_accuracy_ok"].mean()), 3),
@@ -251,6 +259,7 @@ def run_benchmark(configs: list[tuple[str, bool]]):
 if __name__ == "__main__":
     run_benchmark([
         ("qwen3:4b", False),
+        ("qwen3:4b", True),
         ("qwen3:8b", False),
         ("qwen3:8b", True),
     ])
