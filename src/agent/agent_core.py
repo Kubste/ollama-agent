@@ -28,7 +28,7 @@ def _review_response(question: str, tool_logs: list[dict], draft_answer: str, re
             {"role": "system", "content": REVIEWER_SYSTEM},
             {"role": "user", "content": prompt},
         ],
-        options={"temperature": TEMPERATURE},
+        options={"temperature": 0.0},
         think=False,
     )
     return (resp.message.content or draft_answer).strip()
@@ -47,7 +47,7 @@ def run_agent(
     t_start = time.perf_counter()
     tool_logs: list[dict] = []
 
-    last_user_q = next((m["content"] for m in reversed(messages) if m.get("role") == "user"), "")
+    last_user_q = next((mess["content"] for mess in reversed(messages) if mess.get("role") == "user"), "")
 
     for step in range(1, MAX_STEPS + 1):
         response = chat(
